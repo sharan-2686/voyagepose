@@ -34,8 +34,17 @@ export function LandingPage() {
     setLoading(true)
     try {
       await signInWithGoogle()
-    } catch (error) {
+    } catch (error: any) {
       console.error("Google auth error:", error)
+
+      // Show user-friendly error message
+      if (error.message.includes("configuration-not-found")) {
+        alert("Google Sign-In is not available right now. Please use email/password authentication or contact support.")
+      } else if (error.message.includes("popup")) {
+        alert("Please allow popups in your browser and try again.")
+      } else {
+        alert("Authentication failed. Please try again.")
+      }
     } finally {
       setLoading(false)
     }
