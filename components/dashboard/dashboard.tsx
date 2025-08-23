@@ -28,6 +28,7 @@ export function Dashboard() {
   const [itineraries, setItineraries] = useState<Itinerary[]>([])
   const [loading, setLoading] = useState(false)
   const [formLoading, setFormLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (user) {
@@ -49,14 +50,27 @@ export function Dashboard() {
   }
 
   const handleCreateItinerary = async (itineraryData: Omit<Itinerary, "id" | "userId" | "createdAt" | "updatedAt">) => {
-    if (!user) return
+    if (!user) {
+      setError("You must be logged in to create an itinerary")
+      console.log("[v0] User not authenticated when trying to create itinerary")
+      return
+    }
+
     setFormLoading(true)
+    setError(null)
+
     try {
+      console.log("[v0] Creating itinerary for user:", user.uid)
+      console.log("[v0] Itinerary data:", itineraryData)
+
       await createItinerary({ ...itineraryData, userId: user.uid })
+      console.log("[v0] Itinerary created successfully")
+
       await loadItineraries()
       setShowForm(false)
     } catch (error) {
-      console.error("Error creating itinerary:", error)
+      console.error("[v0] Error creating itinerary:", error)
+      setError(error instanceof Error ? error.message : "Failed to create itinerary. Please try again.")
     } finally {
       setFormLoading(false)
     }
@@ -65,13 +79,17 @@ export function Dashboard() {
   const handleUpdateItinerary = async (itineraryData: Omit<Itinerary, "id" | "userId" | "createdAt" | "updatedAt">) => {
     if (!editingItinerary?.id) return
     setFormLoading(true)
+    setError(null)
+
     try {
+      console.log("[v0] Updating itinerary:", editingItinerary.id)
       await updateItinerary(editingItinerary.id, itineraryData)
       await loadItineraries()
       setEditingItinerary(null)
       setShowForm(false)
     } catch (error) {
-      console.error("Error updating itinerary:", error)
+      console.error("[v0] Error updating itinerary:", error)
+      setError(error instanceof Error ? error.message : "Failed to update itinerary. Please try again.")
     } finally {
       setFormLoading(false)
     }
@@ -154,6 +172,11 @@ export function Dashboard() {
     return (
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="container mx-auto px-4">
+          {error && (
+            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+              <p className="text-red-800 text-sm">{error}</p>
+            </div>
+          )}
           <ItineraryForm
             onSubmit={editingItinerary ? handleUpdateItinerary : handleCreateItinerary}
             onCancel={handleCancelForm}
@@ -187,6 +210,15 @@ export function Dashboard() {
       </header>
 
       <div className="container mx-auto px-4 py-8">
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
+            <p className="text-red-800 text-sm">{error}</p>
+            <button onClick={() => setError(null)} className="text-red-600 hover:text-red-800 text-sm underline mt-1">
+              Dismiss
+            </button>
+          </div>
+        )}
+
         <div className="grid lg:grid-cols-4 gap-6">
           {/* Sidebar */}
           <div className="lg:col-span-1">

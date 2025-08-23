@@ -27,17 +27,20 @@ export function useAuth() {
       provider.addScope("email")
       provider.addScope("profile")
 
-      // Add custom parameters to ensure proper configuration
       provider.setCustomParameters({
         prompt: "select_account",
+        hd: undefined, // Allow any domain
       })
 
-      return await signInWithPopup(auth, provider)
+      const result = await signInWithPopup(auth, provider)
+
+      console.log("[v0] Google auth successful:", result.user.email)
+
+      return result
     } catch (error: any) {
       console.error("[v0] Google auth error details:", error)
 
-      // Provide more helpful error messages
-      if (error.code === "auth/configuration-not-found") {
+      if (error.code === "auth/configuration-not-found" || error.code === "auth/invalid-api-key") {
         throw new Error(
           "Google authentication is not properly configured. Please check your Firebase project settings.",
         )
@@ -45,6 +48,13 @@ export function useAuth() {
         throw new Error("Popup was blocked by the browser. Please allow popups and try again.")
       } else if (error.code === "auth/popup-closed-by-user") {
         throw new Error("Authentication was cancelled.")
+      } else if (error.code === "auth/unauthorized-domain") {
+        const currentDomain = window.location.hostname
+        const currentOrigin = window.location.origin
+        console.log("[v0] Unauthorized domain:", currentOrigin)
+        throw new Error(
+          `Domain "${currentDomain}" is not authorized for Google Sign-In. Please add "${currentOrigin}" to your Firebase Console under Authentication > Settings > Authorized domains.`,
+        )
       }
 
       throw error
