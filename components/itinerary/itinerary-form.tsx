@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -10,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, Plus, X } from "lucide-react"
+import { CalendarIcon, Plus, X, Loader2 } from "lucide-react"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import type { Itinerary, ItineraryDay, Activity } from "@/lib/firestore"
@@ -46,15 +45,24 @@ export function ItineraryForm({ onSubmit, onCancel, initialData, loading }: Itin
       }))
     }
 
-    onSubmit({
+    const itineraryData: Omit<Itinerary, "id" | "userId" | "createdAt" | "updatedAt"> = {
       title,
-      description,
+      description: description || "",
       destination,
       startDate,
       endDate,
       days: itineraryDays,
-      budget: budget ? Number.parseFloat(budget) : undefined,
-    })
+    }
+
+    // Only add budget if it has a valid value
+    if (budget && budget.trim() !== "") {
+      const budgetValue = Number.parseFloat(budget)
+      if (!isNaN(budgetValue) && budgetValue > 0) {
+        itineraryData.budget = budgetValue
+      }
+    }
+
+    onSubmit(itineraryData)
   }
 
   const addActivity = (dayIndex: number) => {
@@ -95,7 +103,7 @@ export function ItineraryForm({ onSubmit, onCancel, initialData, loading }: Itin
   }
 
   return (
-    <Card className="w-full max-w-4xl mx-auto">
+    <Card className="w-full max-w-4xl mx-auto relative">
       <CardHeader>
         <CardTitle>{initialData?.id ? "Edit Itinerary" : "Create New Itinerary"}</CardTitle>
         <CardDescription>Plan your perfect trip with detailed day-by-day activities</CardDescription>
@@ -270,13 +278,31 @@ export function ItineraryForm({ onSubmit, onCancel, initialData, loading }: Itin
 
           {/* Form Actions */}
           <div className="flex justify-end space-x-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
+            <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
               Cancel
             </Button>
             <Button type="submit" disabled={loading || !title || !destination || !startDate || !endDate}>
-              {loading ? "Saving..." : initialData?.id ? "Update Itinerary" : "Create Itinerary"}
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
+              ) : initialData?.id ? (
+                "Update Itinerary"
+              ) : (
+                "Create Itinerary"
+              )}
             </Button>
           </div>
+
+          {loading && (
+            <div className="absolute inset-0 bg-white/50 flex items-center justify-center rounded-lg">
+              <div className="bg-white p-4 rounded-lg shadow-lg flex items-center space-x-3">
+                <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+                <span className="text-sm font-medium">Saving your itinerary...</span>
+              </div>
+            </div>
+          )}
         </form>
       </CardContent>
     </Card>

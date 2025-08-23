@@ -42,6 +42,14 @@ export function LandingPage() {
         setEmailAuthError("No account found with this email. Try signing up instead.")
       } else if (error.code === "auth/wrong-password") {
         setEmailAuthError("Incorrect password. Please try again.")
+      } else if (error.code === "auth/invalid-credential") {
+        if (isSignUp) {
+          setEmailAuthError("Unable to create account. Please check your email and password.")
+        } else {
+          setEmailAuthError(
+            "Invalid email or password. Please check your credentials and try again, or sign up if you don't have an account.",
+          )
+        }
       } else {
         setEmailAuthError("Authentication failed. Please try again.")
       }

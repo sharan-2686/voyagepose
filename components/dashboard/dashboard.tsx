@@ -29,6 +29,7 @@ export function Dashboard() {
   const [loading, setLoading] = useState(false)
   const [formLoading, setFormLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   useEffect(() => {
     if (user) {
@@ -68,6 +69,10 @@ export function Dashboard() {
 
       await loadItineraries()
       setShowForm(false)
+
+      // Show success message briefly
+      setSuccessMessage("Itinerary created successfully!")
+      setTimeout(() => setSuccessMessage(null), 3000)
     } catch (error) {
       console.error("[v0] Error creating itinerary:", error)
       setError(error instanceof Error ? error.message : "Failed to create itinerary. Please try again.")
@@ -87,6 +92,10 @@ export function Dashboard() {
       await loadItineraries()
       setEditingItinerary(null)
       setShowForm(false)
+
+      // Show success message briefly
+      setSuccessMessage("Itinerary updated successfully!")
+      setTimeout(() => setSuccessMessage(null), 3000)
     } catch (error) {
       console.error("[v0] Error updating itinerary:", error)
       setError(error instanceof Error ? error.message : "Failed to update itinerary. Please try again.")
@@ -177,6 +186,11 @@ export function Dashboard() {
               <p className="text-red-800 text-sm">{error}</p>
             </div>
           )}
+          {successMessage && (
+            <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-md">
+              <p className="text-green-800 text-sm">{successMessage}</p>
+            </div>
+          )}
           <ItineraryForm
             onSubmit={editingItinerary ? handleUpdateItinerary : handleCreateItinerary}
             onCancel={handleCancelForm}
@@ -214,6 +228,18 @@ export function Dashboard() {
           <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
             <p className="text-red-800 text-sm">{error}</p>
             <button onClick={() => setError(null)} className="text-red-600 hover:text-red-800 text-sm underline mt-1">
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {successMessage && (
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-md">
+            <p className="text-green-800 text-sm">{successMessage}</p>
+            <button
+              onClick={() => setSuccessMessage(null)}
+              className="text-green-600 hover:text-green-800 text-sm underline mt-1"
+            >
               Dismiss
             </button>
           </div>
